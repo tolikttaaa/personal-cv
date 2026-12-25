@@ -1,8 +1,8 @@
 # Single source of truth for cv-dsl and the build-tool versions used by every module.
 [versions]
 java = "21"
-kotlin = "2.4.20"
-detekt = "2.0.0-alpha.6"
+kotlin = "2.5.0"
+detekt = "2.0.0-alpha.8"
 # Gradle plugin; it adds the cv-dsl library in the same version.
 cv-dsl = "0.5.0"
 
