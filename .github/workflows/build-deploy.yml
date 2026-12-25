@@ -19,7 +19,14 @@ jobs:
     timeout-minutes: 20
     # Full TeX Live with LuaLaTeX, so the cv-dsl plugin compiles the PDF and
     # verifies its layout rules (page limit, page fits) exactly as locally.
-    container: texlive/texlive:latest
+    container:
+      image: texlive/texlive:latest
+      # The Temurin JDK installed on the runner and its certificates. The tool
+      # cache only links to this directory, so without it setup-java finds no
+      # JDK in the container and has to download one.
+      volumes:
+        - /usr/lib/jvm/temurin-21-jdk-amd64:/usr/lib/jvm/temurin-21-jdk-amd64:ro
+        - /etc/ssl/certs/adoptium:/etc/ssl/certs/adoptium:ro
     steps:
       - name: Checkout
         uses: actions/checkout@v7
