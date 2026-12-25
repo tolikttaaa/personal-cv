@@ -19,7 +19,14 @@ jobs:
     timeout-minutes: 20
     # Full TeX Live with LuaLaTeX, so the cv-dsl plugin compiles the PDF and
     # verifies its layout rules (page limit, page fits) exactly as locally.
-    container: texlive/texlive:latest
+    container:
+      image: texlive/texlive:latest
+      # The Temurin JDK installed on the runner and its certificates. The tool
+      # cache only links to this directory, so without it setup-java finds no
+      # JDK in the container and has to download one.
+      volumes:
+        - /usr/lib/jvm/temurin-21-jdk-amd64:/usr/lib/jvm/temurin-21-jdk-amd64:ro
+        - /etc/ssl/certs/adoptium:/etc/ssl/certs/adoptium:ro
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,9 +49,9 @@ jobs:
         with:
           name: cv-layout
           path: |
-            build/cv.pdf
-            build/cv-layout.txt
-            build/lualatex.log
+            my-cv/build/cv.pdf
+            my-cv/build/cv-layout.txt
+            my-cv/build/lualatex.log
           if-no-files-found: ignore
           retention-days: 14
 
@@ -52,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: build/site/
+          path: my-cv/build/site/
           if-no-files-found: error
           retention-days: 1
 

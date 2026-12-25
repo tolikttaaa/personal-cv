@@ -13,22 +13,21 @@ layout, assembles the site, and deploys it to GitHub Pages:
 ## Project layout
 
 ```text
-├── gradle.properties               # Pinned cv-dsl release
-├── gradle/libs.versions.toml       # Build-tool versions
+├── gradle/libs.versions.toml       # Pinned cv-dsl release and build-tool versions
 ├── my-cv/                          # This CV's content and generation entry point
-│   └── src/main/
-│       ├── kotlin/cv/
-│       │   ├── content/            # Header and section definitions
-│       │   └── dictionaries/       # Organizations and institutions used by this CV
-│       └── resources/photo.jpg     # Profile photo
-├── build/                          # Generated artifacts; never edited manually
+│   ├── src/main/
+│   │   ├── kotlin/cv/
+│   │   │   ├── content/            # Header and section definitions
+│   │   │   └── dictionaries/       # Organizations and institutions used by this CV
+│   │   └── resources/photo.jpg     # Profile photo
+│   └── build/                      # Generated artifacts; never edited manually
 └── .github/workflows/              # Verification and Pages deployment
 ```
 
 The reusable implementation lives in the separate
 [`tolikttaaa/cv-dsl`](https://github.com/tolikttaaa/cv-dsl) repository. This
-project consumes its tagged JitPack artifact for both the Gradle generation
-plugin and the application API; only personal content remains here.
+project applies its released Gradle plugin, which also adds the library with the
+application API; only personal content remains here.
 
 ## Rendering architecture
 
@@ -74,24 +73,15 @@ and [`architecture.md`](https://github.com/tolikttaaa/cv-dsl/blob/main/docs/arch
 
 ## Gradle generation plugin
 
-`cv-dsl` defines the `cv.dsl.generation` plugin alongside the model and
-renderers. This project loads both from one tagged JitPack artifact:
+`cv-dsl` provides the `io.github.tolikttaaa.cv-dsl` plugin alongside the model
+and renderers. The plugin adds the library in its own version, so
+`my-cv/build.gradle.kts` needs no separate dependency:
 
 ```kotlin
-buildscript {
-    repositories { maven("https://jitpack.io") }
-    dependencies { classpath("com.github.tolikttaaa:cv-dsl:<tag>") }
-}
-
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.cv.dsl)
     application
-}
-
-apply(plugin = "cv.dsl.generation")
-
-dependencies {
-    implementation("com.github.tolikttaaa:cv-dsl:<tag>")
 }
 
 application {
@@ -99,11 +89,18 @@ application {
 }
 ```
 
-The plugin expects that main class to accept `[repositoryRoot, target]`, where
-the target is `latex` or `web`. It owns the complete pipeline:
+The plugin and the library come from Maven Central. The Gradle Plugin Portal has
+not approved the plugin yet, so `settings.gradle.kts` must list `mavenCentral()`
+in `pluginManagement`.
+
+The plugin runs `cv.MainKt` by default and passes it
+`[repositoryRoot, target, buildDirectory]`, where the target is `latex`, `web` or
+`markdown`. All output goes to the build directory of the module that applies the
+plugin, here `my-cv/build/`. The plugin owns the complete pipeline:
 
 - `verifyCvEnvironment` checks LuaLaTeX and the JDK `jwebserver` executable;
-- `generateLatex` and `generateWeb` invoke the consumer's generator;
+- `generateLatex`, `generateWeb` and `generateMarkdown` invoke the consumer's
+  generator;
 - `generatePdf` verifies tools, generates LaTeX, runs LuaLaTeX twice, and
   checks the PDF against its [layout rules](#pdf-layout);
 - `assembleSite` combines generated web files and the PDF;
@@ -192,9 +189,9 @@ PDF layout: 3 pages, 2 of 2 page rules violated:
   - Experience must fit on page 1, but occupies pages 1–2
 ```
 
-`build/cv.pdf` is still written for inspection, and `build/cv-layout.txt` shows
-the page of every section and entry. Shorten the content or lower `fontSize`
-until the rules hold again.
+`my-cv/build/cv.pdf` is still written for inspection, and
+`my-cv/build/cv-layout.txt` shows the page of every section and entry. Shorten
+the content or lower `fontSize` until the rules hold again.
 
 ## Building locally
 
@@ -208,13 +205,13 @@ Important tasks:
 
 | Task | Purpose | Output |
 |---|---|---|
-| `check` | Compile, test and run Detekt in both modules | Verification result |
-| `detekt` | Run static analysis only | `<module>/build/reports/detekt/` |
+| `check` | Compile, test and run Detekt in `my-cv` | Verification result |
+| `detekt` | Run static analysis only | `my-cv/build/reports/detekt/` |
 | `verifyCvEnvironment` | Check LuaLaTeX and `jwebserver` | Diagnostic output |
-| `generateLatex` | Render the DSL to LaTeX sources | `build/latex/` |
-| `generatePdf` | Render and compile the PDF in two passes, check its layout rules | `build/cv.pdf`, `build/cv-layout.txt` |
-| `generateWeb` | Render complete HTML and extract browser assets | `build/web/` |
-| `assembleSite` | Combine the portfolio, photo and PDF | `build/site/` |
+| `generateLatex` | Render the DSL to LaTeX sources | `my-cv/build/latex/` |
+| `generatePdf` | Render and compile the PDF in two passes, check its layout rules | `my-cv/build/cv.pdf`, `my-cv/build/cv-layout.txt` |
+| `generateWeb` | Render complete HTML and extract browser assets | `my-cv/build/web/` |
+| `assembleSite` | Combine the portfolio, photo and PDF | `my-cv/build/site/` |
 | `serveSite` | Assemble and serve the site on port 8080 | Local HTTP server |
 | `stopSite` | Stop the local server | — |
 
@@ -226,17 +223,22 @@ Important tasks:
 ```
 
 Run `./gradlew tasks --group cv` for the CV-specific task list. The application
-entry point also supports direct generation:
+entry point also supports direct generation. `./gradlew run` uses it to render
+the sources of every format into `my-cv/build/`:
 
 ```text
-Main [repository-root] [latex|web|all]
+Main [root] [latex|web|markdown|all] [build-directory]
 ```
+
+The build directory defaults to `build` in the root, and the root to the working
+directory.
 
 If LuaLaTeX is not installed at the standard MacTeX path and is not available
 on `PATH`, override it with `-PlualatexPath=/absolute/path/to/lualatex`.
 
 The preview server uses the JDK's `jwebserver`, records its PID in
-`build/site-server.pid`, and writes output to `build/site-server.log`.
+`my-cv/build/site-server.pid`, and writes output to
+`my-cv/build/site-server.log`.
 
 ### Developing against a local cv-dsl
 
@@ -247,18 +249,21 @@ of [`cv-dsl`](https://github.com/tolikttaaa/cv-dsl) before it is released:
 ./gradlew generatePdf -PcvDslPath=../cv-dsl
 ```
 
-The included build replaces the pinned JitPack artifact on both the plugin
-classpath and the application classpath.
+The included build replaces both the pinned plugin and the library it adds.
 
 ## Version management
 
-`gradle.properties` pins one `cvDslVersion` for both the build-script plugin
-classpath and the application dependency. It normally names a release tag;
-update it only after the standalone repository's release CI is green and its
-immutable JitPack artifact is available. While a cv-dsl pull request is under
-review, a branch here may pin that PR's commit hash instead, which JitPack
-builds on demand. Build-tool versions remain in `gradle/libs.versions.toml` and
-follow the versions cv-dsl is built with.
+`gradle/libs.versions.toml` pins one `cv-dsl` version for both the plugin and the
+library. Update it only after the release is available on
+[Maven Central](https://central.sonatype.com/artifact/io.github.tolikttaaa/cv-dsl),
+and read cv-dsl's
+[upgrade notes](https://github.com/tolikttaaa/cv-dsl/blob/main/docs/upgrading.md)
+first. Unreleased changes are not published; build them from a
+[local checkout](#developing-against-a-local-cv-dsl) instead.
+
+Build-tool versions are in the same file and normally follow the versions cv-dsl
+is built with. They do not have to match: cv-dsl 0.5.0 needs Gradle 8.14,
+Kotlin 2.1 and JDK 21, or newer.
 
 Detekt runs with its default rule set, reports in Checkstyle, HTML, SARIF and
 Markdown formats, and is part of every `check` invocation. Narrow suppressions
@@ -272,8 +277,8 @@ TeX Live container:
 1. `./gradlew check`;
 2. generation of LaTeX and the static portfolio;
 3. PDF compilation with LuaLaTeX and verification of its layout rules;
-4. assembly of `build/site`.
+4. assembly of `my-cv/build/site`.
 
 The PDF, its layout report and the LuaLaTeX log are uploaded as the
-`cv-layout` artifact. Pushes to `main` then deploy `build/site` to the
+`cv-layout` artifact. Pushes to `main` then deploy the assembled site to the
 `gh-pages` branch, which GitHub Pages serves from its root.

@@ -1,7 +1,7 @@
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 
-// Root coordinator for the personal content build. Build-tool versions live in
+// Root coordinator for the personal content build. All versions live in
 // gradle/libs.versions.toml; reusable CV tasks come from the released cv-dsl.
 plugins {
     base
@@ -16,7 +16,6 @@ subprojects {
 
     repositories {
         mavenCentral()
-        maven("https://jitpack.io")
     }
 
     extensions.configure<DetektExtension> {
