@@ -31,10 +31,11 @@ application API; only personal content remains here.
 
 ## Rendering architecture
 
-The render layer keeps the model independent from HTML and LaTeX:
+The render layer keeps the model independent from HTML, LaTeX and Markdown:
 
 1. `CvRenderer` defines the public `render(cv, outputDirectory)` operation.
-2. `RenderFormat` is the closed set of supported formats: `Web` and `Latex`.
+2. `RenderFormat` is the closed set of supported formats: `Web`, `Latex` and
+   `Markdown`.
 3. `CvRendererFactory` selects the complete renderer for a format.
 4. `RendererBundle<C>` is the composition root for a format. It requires a
    renderer for every supported section and leaf element.
@@ -61,10 +62,11 @@ By default, a photo declared as `photo("photo.jpg")` is loaded from the
 consumer's runtime classpath. Consumers with another asset store can pass a
 custom `CvAssetSource` without changing the generation pipeline.
 
-Both `WebRendererBundle` and `LatexRendererBundle` must satisfy the same bundle
-contract. If a required renderer is missing, compilation fails. Web renderers
-receive `WebRenderContext`; LaTeX renderers use `Unit` because section rendering
-does not require shared state.
+`WebRendererBundle`, `LatexRendererBundle` and `MarkdownRendererBundle` must
+satisfy the same bundle contract. If a required renderer is missing, compilation
+fails. The context type `C` depends on the format: `WebRenderContext` and
+`MarkdownRenderContext` hold the CV, and `LatexRenderContext` holds the key that
+the PDF layout check uses to find the pages of an element.
 
 Library architecture, extension rules and required test coverage are documented
 in the standalone project's
