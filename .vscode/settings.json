@@ -7,7 +7,7 @@
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
-        "-output-directory=%WORKSPACE_FOLDER%/build",
+        "-output-directory=%WORKSPACE_FOLDER%/my-cv/build",
         "%DOC%"
       ],
       "env": {}
@@ -19,7 +19,7 @@
       "tools": ["lualatex"]
     }
   ],
-  "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build",
+  "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/my-cv/build",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.rootFile.doNotPrompt": true,
   "latex-workshop.latex.rootFile.useSubFile": false

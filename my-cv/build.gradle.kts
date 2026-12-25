@@ -1,35 +1,15 @@
-// Personal content module. The released cv-dsl artifact supplies both the
-// public DSL and the cv.dsl.generation Gradle plugin.
-buildscript {
-    repositories {
-        maven("https://jitpack.io")
-    }
-    dependencies {
-        val cvDslVersion = providers.gradleProperty("cvDslVersion").get()
-        classpath("com.github.tolikttaaa:cv-dsl:$cvDslVersion")
-    }
-}
-
+// Personal content module. The cv-dsl plugin adds the CV tasks and the library
+// with the public DSL. Everything is generated into this module's build/.
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.cv.dsl)
     application
 }
-
-apply(plugin = "cv.dsl.generation")
 
 kotlin {
     jvmToolchain(libs.versions.java.get().toInt())
 }
 
-dependencies {
-    implementation("com.github.tolikttaaa:cv-dsl:${providers.gradleProperty("cvDslVersion").get()}")
-}
-
 application {
     mainClass.set("cv.MainKt")
-}
-
-tasks.named<JavaExec>("run") {
-    // Generate into <repo root>/build by default; override with --args
-    workingDir = rootDir
 }

@@ -46,7 +46,7 @@ val anatoliiCv: Cv = cv {
     // PDF print settings. Every font size scales with fontSize. generatePdf
     // fails when the PDF exceeds maxPages or breaks a section's pageFit rule
     // (Experience must stay on page 1), listing each violation and the pages
-    // every element landed on (build/cv-layout.txt).
+    // every element landed on (my-cv/build/cv-layout.txt).
     pdf {
         fontSize = 9.0
         maxPages = 2

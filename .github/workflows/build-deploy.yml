@@ -42,9 +42,9 @@ jobs:
         with:
           name: cv-layout
           path: |
-            build/cv.pdf
-            build/cv-layout.txt
-            build/lualatex.log
+            my-cv/build/cv.pdf
+            my-cv/build/cv-layout.txt
+            my-cv/build/lualatex.log
           if-no-files-found: ignore
           retention-days: 14
 
@@ -52,7 +52,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: site
-          path: build/site/
+          path: my-cv/build/site/
           if-no-files-found: error
           retention-days: 1
 
